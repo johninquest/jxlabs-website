@@ -4,7 +4,8 @@
   "version": "0.6.11",
   "description": "JohnX Labs Website",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.12.0",
+    "npm": ">=9.6.5"
   },
   "scripts": {
     "dev": "astro dev",
@@ -14,6 +15,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^6.4.4"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^6.4.8"
   }
 }
