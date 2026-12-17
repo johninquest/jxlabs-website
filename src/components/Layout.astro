@@ -7,9 +7,24 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Absolute or root-relative social preview image; omit until a raster image exists. */
+  image?: string;
+  /** Keeps a page out of search results (used for the 404 page). */
+  noindex?: boolean;
 }
 
-const { title = 'JohnX Labs', description = 'Digital Experiments, Real Solutions' } = Astro.props;
+const {
+  title = 'JohnX Labs',
+  description = 'Digital Experiments, Real Solutions',
+  image,
+  noindex = false
+} = Astro.props;
+
+// Astro.site comes from the `site` option in astro.config.mjs; Astro.url is the
+// prerendered page URL, so canonicals stay absolute and free of query strings.
+const origin = Astro.site ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = image ? new URL(image, origin).href : undefined;
 ---
 
 <!doctype html>
@@ -20,6 +35,21 @@ const { title = 'JohnX Labs', description = 'Digital Experiments, Real Solutions
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1a1a1a" />
     <title>{title}</title>
+
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JohnX Labs" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     
     <!-- Google Font Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

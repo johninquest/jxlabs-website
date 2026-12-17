@@ -1,0 +1,84 @@
+---
+import Layout from '../components/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Page Not Found - JohnX Labs"
+  description="The page you are looking for does not exist."
+  noindex
+>
+  <Header slot="header" />
+
+  <section class="not-found">
+    <div class="container">
+      <p class="error-code">404</p>
+      <h1>Page not found</h1>
+      <p class="error-message">
+        The page you are looking for doesn't exist or has been moved.
+      </p>
+      <nav class="error-links" aria-label="Helpful links">
+        <a href="/" class="btn btn-primary">Back to home</a>
+        <a href="/imprint/" class="error-link">Imprint</a>
+        <a href="/privacy/" class="error-link">Privacy</a>
+      </nav>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</Layout>
+
+<style>
+  .not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+  }
+
+  .error-code {
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-black);
+    margin-bottom: 0.5rem;
+  }
+
+  .error-message {
+    margin-bottom: 2rem;
+  }
+
+  .error-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .error-link {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    text-decoration: underline;
+  }
+
+  .error-link:hover {
+    color: var(--color-black);
+  }
+
+  @media (min-width: 768px) {
+    .not-found {
+      padding: 6rem 2rem;
+    }
+  }
+</style>
