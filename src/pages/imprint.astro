@@ -2,6 +2,10 @@
 import Layout from '../components/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { getAddressLines } from '../lib/imprint';
+
+// The address SVG is rendered at line-height 1.8, so its height scales with the line count.
+const addressHeight = `${getAddressLines().length * 1.8}em`;
 ---
 
 <Layout title="Imprint - JohnX Labs" description="Legal imprint information for JohnX Labs">
@@ -18,16 +22,15 @@ import Footer from '../components/Footer.astro';
           <h3>Company Information</h3>
           <p>
             <strong>JohnX Labs</strong><br />
-            Gartenstr. 14<br />
-            97072 Würzburg<br />
-            Germany
+            c/o <img src="/imprint-name.svg" alt="Name" class="name-image" draggable="false" /><br />
+            <img src="/imprint-address.svg" alt="Address" class="address-image" style={`height: ${addressHeight}`} draggable="false" />
           </p>
         </div>
         
         <div class="imprint-section">
           <h3>Contact</h3>
           <p>
-            Phone: [Phone Number]<br />
+            <!-- Phone: [Phone Number]<br /> -->
             Email: <a href="mailto:hello@johnxlabs.de">hello@johnxlabs.de</a>
           </p>
         </div>
@@ -49,10 +52,10 @@ import Footer from '../components/Footer.astro';
         </div>
         
         <div class="imprint-section">
-          <h3>Responsible for content according to § 55 Abs. 2 RStV</h3>
+          <h3>Responsible for content according to § 18 Abs. 2 MStV</h3>
           <p>
-            [Responsible Person Name]<br />
-            [Address]
+            <img src="/imprint-name.svg" alt="Name" class="name-image" draggable="false" /><br />
+            <img src="/imprint-address.svg" alt="Address" class="address-image" style={`height: ${addressHeight}`} draggable="false" />
           </p>
         </div>
       </div>
@@ -112,6 +115,28 @@ import Footer from '../components/Footer.astro';
   
   .imprint-section a {
     color: var(--accent);
+  }
+
+  /* Outlined SVG name: match Inter's 2048 upm metrics (ascent 1984, descent -494)
+     so it sits on the text baseline like regular copy. */
+  .name-image {
+    height: 1.21em;
+    width: auto;
+    vertical-align: -0.241em;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  /* Multi-line address SVG: height is set inline from the line count (line-height 1.8). */
+  .address-image {
+    width: auto;
+    vertical-align: top;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
   
   .disclaimer {

@@ -13,15 +13,32 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 │   │   ├── Layout.astro    # <head>: canonical, favicon, Open Graph, Twitter
 │   │   ├── Header.astro
 │   │   └── Footer.astro
+│   ├── assets/
+│   │   └── fonts/          # Inter latin subset + OFL license (for imprint SVGs)
+│   ├── lib/
+│   │   ├── outlined-text.ts  # fontkitten glyph outlines -> SVG paths
+│   │   └── imprint.ts        # IMPRINT_ADDRESS parsing + default address
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── imprint.astro
+│   │   ├── imprint-name.svg.ts     # build-time outlined SVG of IMPRINT_NAME
+│   │   ├── imprint-address.svg.ts  # build-time outlined SVG of IMPRINT_ADDRESS
 │   │   ├── privacy.astro
 │   │   └── 404.astro       # emitted as dist/404.html, served by Netlify
 │   └── styles/
 │       └── global.css
 └── astro.config.mjs
 ```
+
+## Imprint name and address
+
+The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imprint-name.svg`, `/imprint-address.svg`) instead of HTML text, so simple scrapers cannot copy them from the page source. Both are generated at build time from environment variables using the bundled Inter latin subset (`src/assets/fonts/inter-latin-400.woff2`) via `src/lib/outlined-text.ts`.
+
+- Set `IMPRINT_NAME` and `IMPRINT_ADDRESS` in a local `.env` (see `.env.example`) and in Netlify site environment variables. They are not `PUBLIC_` variables, so they are never inlined into client bundles.
+- `IMPRINT_ADDRESS` lines are separated by `|` (or newlines). If unset, the build warns and uses `Gartenstr. 14 | 97072 Würzburg | Germany`.
+- If `IMPRINT_NAME` is unset, the build warns and renders `[Your Name]`.
+- Characters outside the Inter latin subset fail the build with a clear error.
+- This is deterrence only: OCR, headless browsers, or matching the glyph outlines against Inter can still recover the text, and screen readers will not read it (generic `alt` text).
 
 ## Requirements
 
