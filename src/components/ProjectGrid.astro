@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+const isDev = import.meta.env.DEV;
+
+const projects = (await getCollection('projects', ({ data }) => isDev || !data.draft)).sort(
+  (a, b) => {
+    if (a.data.order !== b.data.order) return b.data.order - a.data.order;
+    if (a.data.year !== b.data.year) return b.data.year - a.data.year;
+    return a.data.title.localeCompare(b.data.title);
+  }
+);
+---
+
+<section class="work" id="work" aria-labelledby="work-heading">
+  <div class="work-header">
+    <p class="eyebrow">Selected work</p>
+    <h2 id="work-heading">Projects &amp; experiments</h2>
+    <p class="work-intro">
+      A growing collection of tools, prototypes and products — each one built to answer a
+      question or solve a real problem.
+    </p>
+  </div>
+
+  {
+    projects.length > 0 ? (
+      <div class="grid" data-project-grid>
+        {projects.map((project, index) => (
+          <ProjectCard project={project} index={index} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">Experiments in progress — new projects are on their way.</p>
+    )
+  }
+</section>
+
+<script>
+  const grid = document.querySelector('[data-project-grid]');
+
+  if (grid) {
+    const cards = grid.querySelectorAll('.reveal');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      cards.forEach((card) => card.classList.add('is-visible'));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+      );
+
+      cards.forEach((card) => observer.observe(card));
+    }
+  }
+</script>
+
+<style>
+  .work {
+    padding: 2rem 0 4rem;
+  }
+
+  .work-header {
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .work-header h2 {
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .work-intro {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .empty {
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .work {
+      padding: 3rem 0 5rem;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .grid :global(.project-card.featured) {
+      grid-column: span 2;
+    }
+  }
+</style>

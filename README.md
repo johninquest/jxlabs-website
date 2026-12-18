@@ -12,7 +12,14 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 │   ├── components/
 │   │   ├── Layout.astro    # <head>: canonical, favicon, Open Graph, Twitter
 │   │   ├── Header.astro
-│   │   └── Footer.astro
+│   │   ├── Footer.astro
+│   │   ├── ProjectGrid.astro  # "Selected work" section + reveal-on-scroll
+│   │   └── ProjectCard.astro  # single project card
+│   ├── content/
+│   │   └── projects/       # one Markdown file per showcased project
+│   ├── content.config.ts   # projects collection schema
+│   ├── assets/
+│   │   └── projects/       # optional cover images (imported via frontmatter)
 │   ├── assets/
 │   │   └── fonts/          # Inter latin subset + OFL license (for imprint SVGs)
 │   ├── lib/
@@ -53,6 +60,32 @@ The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imp
 | `npm run dev`     | Starts local dev server at `localhost:4321`   |
 | `npm run build`   | Builds the production site to `./dist/`       |
 | `npm run preview` | Preview the build locally, before deploying   |
+
+## Adding a project
+
+Create a Markdown file in `src/content/projects/` (the filename becomes the entry id). Frontmatter is validated at build time by `src/content.config.ts`:
+
+```yaml
+---
+title: Signal Atlas            # required
+tagline: One sentence about what it is and why it exists.  # required
+year: 2026                     # required
+status: live                   # live | beta | experiment | archived (default: live)
+tags: [Astro, TypeScript]      # optional
+url: https://example.com       # live site — at least one of url / repo is required
+repo: https://github.com/...   # source code
+cover: ../../assets/projects/signal-atlas.png  # optional, relative to the Markdown file
+accent: '#4a9eff'              # optional 6-digit hex; tints the card and fallback art
+featured: true                 # optional; spans two columns on desktop
+order: 10                      # optional; higher sorts first (then year desc, then title)
+draft: false                   # optional; drafts show in `npm run dev` only
+---
+```
+
+- **Cover images** live in `src/assets/projects/` and are optimized by `astro:assets`. Without a cover, the card renders a generated gradient + monogram using `accent`.
+- **Sorting**: `order` descending, then `year` descending, then `title`.
+- **Drafts**: entries with `draft: true` are visible in development and excluded from production builds.
+- **No detail pages**: cards link straight to `url` and/or `repo` in a new tab.
 
 ## SEO notes
 

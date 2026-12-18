@@ -58,6 +58,11 @@ const ogImage = image ? new URL(image, origin).href : undefined;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Enables scroll-reveal styles only when JS is available -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
     <slot name="header" />

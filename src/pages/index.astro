@@ -2,6 +2,7 @@
 import Layout from "../components/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
 ---
 
 <Layout
@@ -21,8 +22,17 @@ import Footer from "../components/Footer.astro";
           height="120"
         />
       </div>
+      <p class="hero-intro">
+        We build tools, prototypes and products — and share the ones that turn out well.
+      </p>
+      <a class="hero-cue" href="#work">
+        Explore our work
+        <span aria-hidden="true">↓</span>
+      </a>
     </div>
   </section>
+
+  <ProjectGrid />
 
   <Footer slot="footer" />
 </Layout>
@@ -32,9 +42,9 @@ import Footer from "../components/Footer.astro";
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 70vh;
+    min-height: 60vh;
     text-align: center;
-    padding: 4rem 1rem;
+    padding: 4rem 1rem 2rem;
     background-color: var(--color-white);
   }
 
@@ -45,7 +55,7 @@ import Footer from "../components/Footer.astro";
   }
 
   .hero-icon {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .hero-icon img {
@@ -58,19 +68,53 @@ import Footer from "../components/Footer.astro";
     font-size: clamp(1.25rem, 3vw, 1.5rem);
     font-weight: 400;
     color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-intro {
+    max-width: 34rem;
+    margin: 0 0 1.75rem;
+    color: var(--text-secondary);
+  }
+
+  .hero-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-black);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.15rem;
+    transition:
+      color var(--transition),
+      border-color var(--transition);
+  }
+
+  .hero-cue:hover {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+
+  .hero-cue span {
+    transition: transform var(--transition);
+  }
+
+  .hero-cue:hover span {
+    transform: translateY(2px);
   }
 
   @media (min-width: 768px) {
     .hero {
-      min-height: 75vh;
-      padding: 6rem 2rem;
+      min-height: 65vh;
+      padding: 6rem 2rem 3rem;
     }
   }
 
   @media (min-width: 1024px) {
     .hero {
-      min-height: 80vh;
-      padding: 8rem 3rem;
+      min-height: 70vh;
+      padding: 8rem 3rem 4rem;
     }
   }
 </style>
