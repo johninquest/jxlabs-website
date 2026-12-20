@@ -7,12 +7,14 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 ```text
 /
 ├── public/
+│   ├── _headers            # X-Robots-Tag: noindex, nofollow for /sys/
 │   └── robots.txt          # references /sitemap-index.xml
 ├── src/
 │   ├── components/
 │   │   ├── Layout.astro    # <head>: canonical, favicon, Open Graph, Twitter
 │   │   ├── Header.astro
 │   │   ├── Footer.astro
+│   │   ├── SocialLinks.astro  # LinkedIn / Twitter / Instagram links
 │   │   ├── ProjectGrid.astro  # "Selected work" section + reveal-on-scroll
 │   │   └── ProjectCard.astro  # single project card
 │   ├── content/
@@ -21,16 +23,19 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 │   ├── assets/
 │   │   └── projects/       # optional cover images (imported via frontmatter)
 │   ├── assets/
-│   │   └── fonts/          # Inter latin subset + OFL license (for imprint SVGs)
+│   │   └── fonts/          # Space Mono latin subset + OFL license (for imprint SVGs)
 │   ├── lib/
 │   │   ├── outlined-text.ts  # fontkitten glyph outlines -> SVG paths
-│   │   └── imprint.ts        # IMPRINT_ADDRESS parsing + default address
+│   │   ├── imprint.ts        # IMPRINT_ADDRESS parsing + default address
+│   │   └── social.ts         # social profile URLs (empty = hidden)
 │   ├── pages/
 │   │   ├── index.astro
+│   │   ├── about.astro
 │   │   ├── imprint.astro
 │   │   ├── imprint-name.svg.ts     # build-time outlined SVG of IMPRINT_NAME
 │   │   ├── imprint-address.svg.ts  # build-time outlined SVG of IMPRINT_ADDRESS
 │   │   ├── privacy.astro
+│   │   ├── sys.astro       # unlisted build info, noindex + nofollow
 │   │   └── 404.astro       # emitted as dist/404.html, served by Netlify
 │   └── styles/
 │       └── global.css
@@ -39,13 +44,30 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 
 ## Imprint name and address
 
-The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imprint-name.svg`, `/imprint-address.svg`) instead of HTML text, so simple scrapers cannot copy them from the page source. Both are generated at build time from environment variables using the bundled Inter latin subset (`src/assets/fonts/inter-latin-400.woff2`) via `src/lib/outlined-text.ts`.
+The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imprint-name.svg`, `/imprint-address.svg`) instead of HTML text, so simple scrapers cannot copy them from the page source. Both are generated at build time from environment variables using the bundled Space Mono latin subset (`src/assets/fonts/space-mono-latin-400.woff2`) via `src/lib/outlined-text.ts`.
 
 - Set `IMPRINT_NAME` and `IMPRINT_ADDRESS` in a local `.env` (see `.env.example`) and in Netlify site environment variables. They are not `PUBLIC_` variables, so they are never inlined into client bundles.
 - `IMPRINT_ADDRESS` lines are separated by `|` (or newlines). If unset, the build warns and uses `Gartenstr. 14 | 97072 Würzburg | Germany`.
 - If `IMPRINT_NAME` is unset, the build warns and renders `[Your Name]`.
-- Characters outside the Inter latin subset fail the build with a clear error.
-- This is deterrence only: OCR, headless browsers, or matching the glyph outlines against Inter can still recover the text, and screen readers will not read it (generic `alt` text).
+- Characters outside the Space Mono latin subset fail the build with a clear error.
+- This is deterrence only: OCR, headless browsers, or matching the glyph outlines against Space Mono can still recover the text, and screen readers will not read it (generic `alt` text).
+- The bundled subset is the same woff2 Astro downloads for the site font. After changing the `fonts` config, copy it from the build cache (`dist/_astro/fonts/*.woff2`) to `src/assets/fonts/space-mono-latin-400.woff2`.
+
+## Typography
+
+The site-wide font is **Space Mono**, weight 400 only, registered in `astro.config.mjs` through Astro's Google font provider and rendered with `<Font cssVariable="--font-space-mono" />` in `src/components/Layout.astro`. Astro downloads and self-hosts the latin subset at build time, so there is no `fonts.googleapis.com` request and no third-party font origin.
+
+Because only 400 is loaded, headings and labels use `font-weight: 400` and hierarchy comes from size, colour and letter-spacing. `strong` / `b` still render faux-bold (the browser synthesises it) so semantic emphasis stays visible. Do not redeclare `--font-space-mono` in CSS — Astro injects it, along with a metric-matched `Courier New` fallback.
+
+## Social links
+
+LinkedIn, Twitter / X and Instagram profiles are configured in `src/lib/social.ts`. Leave a `url` empty to hide that profile; the footer and About page only render configured links.
+
+## Hidden system page
+
+`/sys/` shows build-time information (package version, Astro and Node versions, route count, build mode/time, site URL). It is unlisted, excluded from the sitemap, marked `noindex, nofollow` in the page head, and served with an `X-Robots-Tag: noindex, nofollow` header from `public/_headers`. It is not linked from the site.
+
+This is not access control: the page is still publicly reachable by URL, and the repository is public. Use Netlify password protection / Basic Auth if the page needs to be restricted.
 
 ## Requirements
 
@@ -91,7 +113,7 @@ draft: false                   # optional; drafts show in `npm run dev` only
 
 - `site` in `astro.config.mjs` must stay `https://johnxlabs.de` — it is the single source of truth for canonical URLs and sitemap entries. Netlify redirects `www` and plain HTTP to this apex origin.
 - `trailingSlash: 'always'` matches what Netlify actually serves (`/imprint/`, not `/imprint`). Keep internal links in the trailing-slash form so crawlers don't pay a redirect hop.
-- `@astrojs/sitemap` generates `dist/sitemap-index.xml` → `dist/sitemap-0.xml`. The `filter` in `astro.config.mjs` keeps `404.html` out of the index.
+- `@astrojs/sitemap` generates `dist/sitemap-index.xml` → `dist/sitemap-0.xml`. The `filter` in `astro.config.mjs` keeps `404.html` and `/sys/` out of the index.
 - `public/robots.txt` must point at **`sitemap-index.xml`**. If the sitemap integration is ever removed, update or drop that `Sitemap:` line — a dead reference is reported as an error in Google Search Console.
 - `Layout.astro` accepts an optional `image` prop for `og:image`. It is unused today because `public/` only contains an SVG, which search engines and social platforms do not render as a preview image. Add a 1200×630 raster (e.g. `public/og.png`) and pass `image="/og.png"` to enable it.
 

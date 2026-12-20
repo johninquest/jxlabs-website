@@ -46,9 +46,9 @@ import Footer from '../components/Footer.astro';
           </p>
           <p>
             This website does not integrate any third-party services that would 
-            collect or process personal data. The only external resource used is 
-            Google Fonts for typography, which may involve standard CDN requests 
-            but does not involve personal data collection by this website.
+            collect or process personal data. All assets, including the web font, 
+            are served from this website's own origin, so loading a page does not 
+            send any request to a third party.
           </p>
         </div>
         
@@ -128,7 +128,7 @@ import Footer from '../components/Footer.astro';
   
   .privacy-section h2 {
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: 400;
     color: var(--color-black);
     margin-bottom: 1rem;
   }

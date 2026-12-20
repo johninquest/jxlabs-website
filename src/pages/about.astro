@@ -1,0 +1,107 @@
+---
+import Layout from '../components/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { activeSocialLinks } from '../lib/social';
+---
+
+<Layout
+  title="About - JohnX Labs"
+  description="About JohnX Labs — a software lab experimenting with tools, prototypes and products."
+>
+  <Header slot="header" />
+
+  <section class="about">
+    <div class="container">
+      <h1>About</h1>
+
+      <div class="about-content">
+        <p class="lead">
+          JohnX Labs is a software lab for digital experiments — tools, prototypes and products
+          built to answer a question or solve a real problem.
+        </p>
+
+        <p>
+          We are still early and figuring out where to focus. Some experiments turn into
+          something worth sharing; others stay behind as lessons. The ones that turn out well
+          end up on this site.
+        </p>
+
+        {
+          activeSocialLinks.length > 0 && (
+            <div class="about-section">
+              <h2>Connect</h2>
+              <SocialLinks showLabels />
+            </div>
+          )
+        }
+
+        <div class="about-actions">
+          <a class="btn btn-primary" href="/#work">Explore our work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</Layout>
+
+<style>
+  .about {
+    padding: 3rem 1rem;
+    background-color: var(--color-white);
+  }
+
+  .about h1 {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .about-content {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .about-content p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-content .lead {
+    font-size: 1.15rem;
+    color: var(--text-primary);
+  }
+
+  .about-content a {
+    color: var(--accent);
+  }
+
+  .about-section {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .about-section h2 {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--color-black);
+    margin-bottom: 1rem;
+  }
+
+  .about-actions {
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .about {
+      padding: 4rem 2rem;
+    }
+
+    .about h1 {
+      margin-bottom: 4rem;
+    }
+  }
+</style>

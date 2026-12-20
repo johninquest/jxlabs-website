@@ -1,0 +1,5 @@
+# Keep the unlisted system info page out of search indexes.
+/sys/
+  X-Robots-Tag: noindex, nofollow
+/sys/*
+  X-Robots-Tag: noindex, nofollow

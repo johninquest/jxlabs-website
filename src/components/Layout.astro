@@ -3,6 +3,7 @@
 // Provides consistent structure across all pages
 
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 
 interface Props {
   title?: string;
@@ -11,13 +12,16 @@ interface Props {
   image?: string;
   /** Keeps a page out of search results (used for the 404 page). */
   noindex?: boolean;
+  /** Adds `nofollow` to the robots meta tag when `noindex` is set. */
+  nofollow?: boolean;
 }
 
 const {
   title = 'JohnX Labs',
   description = 'Digital Experiments, Real Solutions',
   image,
-  noindex = false
+  noindex = false,
+  nofollow = false
 } = Astro.props;
 
 // Astro.site comes from the `site` option in astro.config.mjs; Astro.url is the
@@ -37,7 +41,7 @@ const ogImage = image ? new URL(image, origin).href : undefined;
     <title>{title}</title>
 
     {!noindex && <link rel="canonical" href={canonical} />}
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content={nofollow ? 'noindex, nofollow' : 'noindex'} />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
     <!-- Open Graph / social sharing -->
@@ -51,13 +55,8 @@ const ogImage = image ? new URL(image, origin).href : undefined;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     
-    <!-- Google Font Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Space Mono is self-hosted by Astro's font pipeline (see astro.config.mjs) -->
+    <Font cssVariable="--font-space-mono" preload />
 
     <!-- Enables scroll-reveal styles only when JS is available -->
     <script is:inline>

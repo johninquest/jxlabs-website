@@ -1,0 +1,145 @@
+---
+import process from 'node:process';
+import Layout from '../components/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import pkg from '../../package.json';
+
+// Vite excludes the importing file from import.meta.glob, so add this page back.
+const routeFiles = [
+  ...Object.keys(import.meta.glob('/src/pages/**/*.{astro,ts,js}')),
+  '/src/pages/sys.astro',
+].filter((file) => {
+  if (file.endsWith('.d.ts')) return false;
+  const relative = file.replace('/src/pages/', '');
+  return !relative.split('/').some((segment) => segment.startsWith('_'));
+});
+
+const pageCount = routeFiles.filter((file) => file.endsWith('.astro')).length;
+const endpointCount = routeFiles.length - pageCount;
+
+const buildMode = import.meta.env.DEV ? 'Development' : 'Production';
+const builtAt = new Date().toISOString();
+const siteUrl = Astro.site?.href ?? 'Not configured';
+
+const info = [
+  { label: 'Package', value: pkg.name },
+  { label: 'Version', value: pkg.version },
+  { label: 'Astro', value: Astro.generator },
+  { label: 'Node.js', value: process.version },
+  { label: 'Routes', value: `${routeFiles.length} (${pageCount} pages, ${endpointCount} endpoints)` },
+  { label: 'Build mode', value: buildMode },
+  { label: 'Built at', value: builtAt },
+  { label: 'Site URL', value: siteUrl },
+  { label: 'Indexing', value: 'noindex, nofollow' },
+];
+---
+
+<Layout
+  title="System Info - JohnX Labs"
+  description="Build and system information for JohnX Labs."
+  noindex
+  nofollow
+>
+  <Header slot="header" />
+
+  <section class="sys">
+    <div class="container">
+      <h1>System Info</h1>
+
+      <div class="sys-content">
+        <p class="intro">
+          Build-time information about this site. This page is unlisted and excluded from search
+          indexes.
+        </p>
+
+        <dl class="sys-list">
+          {
+            info.map((item) => (
+              <div class="sys-row">
+                <dt>{item.label}</dt>
+                <dd>
+                  <code>{item.value}</code>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</Layout>
+
+<style>
+  .sys {
+    padding: 3rem 1rem;
+    background-color: var(--color-white);
+  }
+
+  .sys h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .sys-content {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .intro {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .sys-list {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .sys-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sys-row dt {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .sys-row dd {
+    margin: 0;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .sys-row code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 640px) {
+    .sys-row {
+      grid-template-columns: 10rem 1fr;
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sys {
+      padding: 4rem 2rem;
+    }
+
+    .sys h1 {
+      margin-bottom: 3rem;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 {
   "name": "jxlabs-website",
   "type": "module",
-  "version": "0.12.17",
+  "version": "0.12.20",
   "description": "JohnX Labs Website",
   "engines": {
     "node": ">=22.12.0",

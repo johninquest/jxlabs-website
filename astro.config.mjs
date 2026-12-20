@@ -25,17 +25,21 @@ export default defineConfig({
   // shape comes from the global `trailingSlash` setting above.
   integrations: [
     sitemap({
-      // A 404 page is an error placeholder, not an indexable page.
-      filter: (page) => !page.includes('/404')
+      // A 404 page is an error placeholder, and /sys/ is an unlisted build-info page.
+      filter: (page) => !/^\/(404|sys)(\/|\.|$)/.test(new URL(page).pathname)
     })
   ],
   
-  // Font configuration for Google Font Inter
+  // Site-wide font: Space Mono, fetched from Google at build time and served from
+  // our own origin. Only 400 is loaded (the family ships 400/700 plus italics), so
+  // hierarchy comes from size, colour and spacing rather than weight.
+  // The variable is injected by <Font /> in Layout.astro; do not redeclare it.
   fonts: [{
     provider: fontProviders.google(),
-    name: 'Inter',
-    cssVariable: '--font-inter',
-    weights: [400, 500, 600, 700],
-    styles: ['normal']
+    name: 'Space Mono',
+    cssVariable: '--font-space-mono',
+    weights: [400],
+    styles: ['normal'],
+    fallbacks: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
   }]
 });

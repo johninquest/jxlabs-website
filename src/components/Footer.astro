@@ -1,14 +1,24 @@
 ---
 // Footer component for JohnX Labs website
-// Contains imprint and privacy links
+// Contains site links, social links and legal links
+import SocialLinks from './SocialLinks.astro';
+import { activeSocialLinks } from '../lib/social';
 ---
 
 <footer class="footer">
   <div class="footer-container">
-    <nav class="footer-nav" aria-label="Legal links">
+    <nav class="footer-nav" aria-label="Site links">
+      <a href="/about/" class="footer-link">About</a>
       <a href="/imprint/" class="footer-link">Imprint</a>
       <a href="/privacy/" class="footer-link">Privacy</a>
     </nav>
+    {
+      activeSocialLinks.length > 0 && (
+        <div class="footer-social">
+          <SocialLinks />
+        </div>
+      )
+    }
     <p class="copyright">
       &copy; {new Date().getFullYear()} JohnX Labs. All rights reserved.
     </p>
@@ -32,12 +42,19 @@
   .footer-nav {
     display: flex;
     justify-content: center;
-    gap: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .footer-social {
+    display: flex;
+    justify-content: center;
     margin-bottom: 1rem;
   }
   
   .footer-link {
-    font-family: var(--font-inter);
+    font-family: var(--font-space-mono);
     font-size: 0.9rem;
     color: var(--text-secondary);
     text-decoration: none;
@@ -49,7 +66,7 @@
   }
   
   .copyright {
-    font-family: var(--font-inter);
+    font-family: var(--font-space-mono);
     font-size: 0.85rem;
     color: var(--text-light);
     margin: 0;
