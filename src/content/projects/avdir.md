@@ -1,6 +1,6 @@
 ---
 title: AVDir - Altersvorsorge Directory
-tagline: Ein Verzeichnis der privaten und betrieblichen Vorsorgeformen in Deutschland — zu jeder Form die erfassten Anbieter und ihre Bedingungen, jede Angabe mit Quelle und Prüfdatum.
+tagline: A directory of private and workplace retirement savings options in Germany, covering providers and terms with sources and review dates.
 year: 2026
 status: live
 tags:
