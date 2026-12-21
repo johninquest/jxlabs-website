@@ -1,6 +1,6 @@
 ---
 title: Travelmonths
-tagline: A seasonal travel calendar — twelve months, and for each one the weather, light or event that makes it worth travelling, with every recommendation naming its source and review date.
+tagline: A month-by-month travel guide with seasonal destination ideas, practical caveats and sources with review dates.
 year: 2026
 status: live
 tags:

@@ -1,6 +1,6 @@
 ---
 title: iew - insurance europe weekly
-tagline: European insurance, read in one sitting — concise, English-language intelligence on European insurance markets, regulation, and structural trends for an international audience.
+tagline: A weekly English-language briefing on European insurance markets, regulation and industry trends.
 year: 2025
 status: live
 tags:

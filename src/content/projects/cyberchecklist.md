@@ -1,6 +1,6 @@
 ---
 title: CyberChecklist
-tagline: A fast, jargon-free way for small businesses, freelancers, and individuals to evaluate cybersecurity posture and EU regulatory readiness — actionable risk scores and tailored roadmaps for NIS2, GDPR, the EU AI Act, and Cyber Insurance in under 5 minutes, free and with zero data collection.
+tagline: Free, jargon-free checks of personal cyber risk and business readiness for EU rules and cyber insurance.
 year: 2026
 status: live
 tags:
