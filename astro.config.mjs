@@ -30,16 +30,16 @@ export default defineConfig({
     })
   ],
   
-  // Site-wide font: Space Mono, fetched from Google at build time and served from
-  // our own origin. Only 400 is loaded (the family ships 400/700 plus italics), so
-  // hierarchy comes from size, colour and spacing rather than weight.
+  // Site-wide font: Public Sans, fetched from Google at build time and served from
+  // our own origin. Only 400 is loaded, so hierarchy comes from size, colour and
+  // spacing rather than weight.
   // The variable is injected by <Font /> in Layout.astro; do not redeclare it.
   fonts: [{
     provider: fontProviders.google(),
-    name: 'Space Mono',
-    cssVariable: '--font-space-mono',
+    name: 'Public Sans',
+    cssVariable: '--font-public-sans',
     weights: [400],
     styles: ['normal'],
-    fallbacks: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+    fallbacks: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
   }]
 });

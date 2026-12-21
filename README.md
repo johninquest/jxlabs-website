@@ -23,7 +23,7 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 │   ├── assets/
 │   │   └── projects/       # optional cover images (imported via frontmatter)
 │   ├── assets/
-│   │   └── fonts/          # Space Mono latin subset + OFL license (for imprint SVGs)
+│   │   └── fonts/          # Public Sans latin subset + OFL license (for imprint SVGs)
 │   ├── lib/
 │   │   ├── outlined-text.ts  # fontkitten glyph outlines -> SVG paths
 │   │   ├── imprint.ts        # IMPRINT_ADDRESS parsing + default address
@@ -44,20 +44,20 @@ Static site for [johnxlabs.de](https://johnxlabs.de), built with [Astro](https:/
 
 ## Imprint name and address
 
-The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imprint-name.svg`, `/imprint-address.svg`) instead of HTML text, so simple scrapers cannot copy them from the page source. Both are generated at build time from environment variables using the bundled Space Mono latin subset (`src/assets/fonts/space-mono-latin-400.woff2`) via `src/lib/outlined-text.ts`.
+The owner's name and address on `/imprint/` are rendered as outlined SVGs (`/imprint-name.svg`, `/imprint-address.svg`) instead of HTML text, so simple scrapers cannot copy them from the page source. Both are generated at build time from environment variables using the bundled Public Sans latin subset (`src/assets/fonts/public-sans-latin-400.woff2`) via `src/lib/outlined-text.ts`.
 
 - Set `IMPRINT_NAME` and `IMPRINT_ADDRESS` in a local `.env` (see `.env.example`) and in Netlify site environment variables. They are not `PUBLIC_` variables, so they are never inlined into client bundles.
 - `IMPRINT_ADDRESS` lines are separated by `|` (or newlines). If unset, the build warns and uses `Gartenstr. 14 | 97072 Würzburg | Germany`.
 - If `IMPRINT_NAME` is unset, the build warns and renders `[Your Name]`.
-- Characters outside the Space Mono latin subset fail the build with a clear error.
-- This is deterrence only: OCR, headless browsers, or matching the glyph outlines against Space Mono can still recover the text, and screen readers will not read it (generic `alt` text).
-- The bundled subset is the same woff2 Astro downloads for the site font. After changing the `fonts` config, copy it from the build cache (`dist/_astro/fonts/*.woff2`) to `src/assets/fonts/space-mono-latin-400.woff2`.
+- Characters outside the Public Sans latin subset fail the build with a clear error.
+- This is deterrence only: OCR, headless browsers, or matching the glyph outlines against Public Sans can still recover the text, and screen readers will not read it (generic `alt` text).
+- The bundled subset is the same woff2 Astro downloads for the site font. After changing the `fonts` config, copy it from the build output (`dist/_astro/fonts/*.woff2`) to `src/assets/fonts/public-sans-latin-400.woff2`.
 
 ## Typography
 
-The site-wide font is **Space Mono**, weight 400 only, registered in `astro.config.mjs` through Astro's Google font provider and rendered with `<Font cssVariable="--font-space-mono" />` in `src/components/Layout.astro`. Astro downloads and self-hosts the latin subset at build time, so there is no `fonts.googleapis.com` request and no third-party font origin.
+The site-wide font is **Public Sans**, weight 400 only, registered in `astro.config.mjs` through Astro's Google font provider and rendered with `<Font cssVariable="--font-public-sans" />` in `src/components/Layout.astro`. Astro downloads and self-hosts the latin subset at build time, so there is no `fonts.googleapis.com` request and no third-party font origin.
 
-Because only 400 is loaded, headings and labels use `font-weight: 400` and hierarchy comes from size, colour and letter-spacing. `strong` / `b` still render faux-bold (the browser synthesises it) so semantic emphasis stays visible. Do not redeclare `--font-space-mono` in CSS — Astro injects it, along with a metric-matched `Courier New` fallback.
+Because only 400 is loaded, headings and labels use `font-weight: 400` and hierarchy comes from size, colour and letter-spacing. `strong` / `b` still render faux-bold (the browser synthesises it) so semantic emphasis stays visible. Do not redeclare `--font-public-sans` in CSS — Astro injects it, along with a metric-matched system fallback.
 
 ## Social links
 

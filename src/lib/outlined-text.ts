@@ -1,9 +1,9 @@
 import { create, type Font } from 'fontkitten';
-import fontDataUrl from '../assets/fonts/space-mono-latin-400.woff2?inline';
+import fontDataUrl from '../assets/fonts/public-sans-latin-400.woff2?inline';
 
 let cachedFont: Font | undefined;
 
-export function loadSpaceMonoFont(): Font {
+export function loadPublicSansFont(): Font {
   if (!cachedFont) {
     const base64 = fontDataUrl.slice(fontDataUrl.indexOf(',') + 1);
     const font = create(Buffer.from(base64, 'base64'));
@@ -23,7 +23,7 @@ export interface OutlinedTextOptions {
 
 export function renderOutlinedTextSvg(lines: string[], options: OutlinedTextOptions = {}): string {
   const { lineHeight = 1.8, fill = '#666666' } = options;
-  const font = loadSpaceMonoFont();
+  const font = loadPublicSansFont();
   const { ascent, descent, unitsPerEm } = font;
 
   // Single-line output stays tightly cropped so it can sit inline on the text baseline.
@@ -42,7 +42,7 @@ export function renderOutlinedTextSvg(lines: string[], options: OutlinedTextOpti
       const codePoint = char.codePointAt(0)!;
       if (!font.hasGlyphForCodePoint(codePoint)) {
         throw new Error(
-          `Outlined text contains "${char}" (U+${codePoint.toString(16).toUpperCase()}), which is not in the bundled Space Mono latin subset.`
+          `Outlined text contains "${char}" (U+${codePoint.toString(16).toUpperCase()}), which is not in the bundled Public Sans latin subset.`
         );
       }
 
