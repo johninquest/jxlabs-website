@@ -3,11 +3,29 @@ import Layout from "../components/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import ProjectGrid from "../components/ProjectGrid.astro";
+import { getPublishedProjects } from "../lib/projects";
+import { itemListNode } from "../lib/seo";
+
+const origin = Astro.site ?? Astro.url.origin;
+const projects = await getPublishedProjects();
+const jsonLd = [
+  itemListNode({
+    url: new URL('/', origin).href,
+    name: 'JohnX Labs projects and experiments',
+    items: projects
+      .map((project) => ({
+        name: project.data.title,
+        url: project.data.url ?? project.data.repo ?? '',
+      }))
+      .filter((item) => item.url),
+  }),
+];
 ---
 
 <Layout
-  title="JohnX Labs - Digital Experiments, Real Solutions"
-  description="JohnX Labs - Digital Experiments, Real Solutions."
+  title="JohnX Labs — Digital Experiments, Real Solutions"
+  description="JohnX Labs builds tools, prototypes and products — digital experiments that turn into real solutions. Explore open projects and experiments."
+  jsonLd={jsonLd}
 >
   <Header slot="header" />
 

@@ -4,24 +4,59 @@
 
 import '../styles/global.css';
 import { Font } from 'astro:assets';
+import {
+  organizationNode,
+  serializeJsonLd,
+  webPageNode,
+  websiteNode,
+  type JsonLd,
+  type PageType,
+} from '../lib/seo';
 
 interface Props {
   title?: string;
   description?: string;
   /** Absolute or root-relative social preview image; omit until a raster image exists. */
   image?: string;
+  /** Alt text for the social preview image. */
+  imageAlt?: string;
   /** Keeps a page out of search results (used for the 404 page). */
   noindex?: boolean;
   /** Adds `nofollow` to the robots meta tag when `noindex` is set. */
   nofollow?: boolean;
+  /** Open Graph object type. */
+  ogType?: 'website' | 'article';
+  /** Schema.org page type for the WebPage node. */
+  pageType?: PageType;
+  /** ISO date for article:published_time and BlogPosting. */
+  publishedTime?: string;
+  /** ISO date for article:modified_time and BlogPosting. */
+  modifiedTime?: string;
+  /** Author name for article metadata. */
+  author?: string;
+  /** Article section for article:section. */
+  section?: string;
+  /** Article tags for article:tag. */
+  tags?: string[];
+  /** Additional JSON-LD nodes merged into the page @graph. */
+  jsonLd?: JsonLd[];
 }
 
 const {
-  title = 'JohnX Labs',
-  description = 'Digital Experiments, Real Solutions',
+  title = 'JohnX Labs — Digital Experiments, Real Solutions',
+  description = 'JohnX Labs builds tools, prototypes and products — digital experiments that turn into real solutions.',
   image,
+  imageAlt = 'JohnX Labs',
   noindex = false,
-  nofollow = false
+  nofollow = false,
+  ogType = 'website',
+  pageType = 'WebPage',
+  publishedTime,
+  modifiedTime,
+  author = 'JohnX Labs',
+  section,
+  tags = [],
+  jsonLd = [],
 } = Astro.props;
 
 // Astro.site comes from the `site` option in astro.config.mjs; Astro.url is the
@@ -29,6 +64,27 @@ const {
 const origin = Astro.site ?? Astro.url.origin;
 const canonical = new URL(Astro.url.pathname, origin).href;
 const ogImage = image ? new URL(image, origin).href : undefined;
+const rssUrl = new URL('/rss.xml', origin).href;
+const sitemapUrl = new URL('/sitemap-index.xml', origin).href;
+
+const robotsContent = noindex
+  ? nofollow
+    ? 'noindex, nofollow'
+    : 'noindex'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const graph: JsonLd[] = noindex
+  ? []
+  : [
+      organizationNode(),
+      websiteNode(),
+      webPageNode({ url: canonical, name: title, description, type: pageType }),
+      ...jsonLd,
+    ];
+const jsonLdString =
+  graph.length > 0
+    ? serializeJsonLd({ '@context': 'https://schema.org', '@graph': graph })
+    : undefined;
 ---
 
 <!doctype html>
@@ -37,24 +93,46 @@ const ogImage = image ? new URL(image, origin).href : undefined;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={author} />
     <meta name="theme-color" content="#1a1a1a" />
+    <meta name="robots" content={robotsContent} />
     <title>{title}</title>
 
     {!noindex && <link rel="canonical" href={canonical} />}
-    {noindex && <meta name="robots" content={nofollow ? 'noindex, nofollow' : 'noindex'} />}
+    <link rel="alternate" type="application/rss+xml" title="JohnX Labs Blog" href={rssUrl} />
+    <link rel="sitemap" type="application/xml" href={sitemapUrl} />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
     <!-- Open Graph / social sharing -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="JohnX Labs" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={imageAlt} />}
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === 'article' && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {ogType === 'article' && <meta property="article:author" content={author} />}
+    {ogType === 'article' && section && <meta property="article:section" content={section} />}
+    {ogType === 'article' && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:site" content="@johnxlabs" />
+    <meta name="twitter:creator" content="@johnxlabs" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={imageAlt} />}
+
+    {jsonLdString && <script type="application/ld+json" set:html={jsonLdString} />}
+
     <!-- Public Sans is self-hosted by Astro's font pipeline (see astro.config.mjs) -->
     <Font cssVariable="--font-public-sans" preload />
 
@@ -77,13 +155,13 @@ const ogImage = image ? new URL(image, origin).href : undefined;
   html {
     scroll-behavior: smooth;
   }
-  
+
   body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
   }
-  
+
   main {
     flex: 1;
   }

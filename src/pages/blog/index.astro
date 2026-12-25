@@ -1,0 +1,252 @@
+---
+import Layout from '../../components/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import {
+  formatDate,
+  getPostUrl,
+  getPublishedPosts,
+  getReadingTime,
+  toIsoDate,
+} from '../../lib/blog';
+import { blogNode, breadcrumbNode } from '../../lib/seo';
+
+const origin = Astro.site ?? Astro.url.origin;
+const posts = await getPublishedPosts();
+const canonical = new URL('/blog/', origin).href;
+const title = 'Blog — JohnX Labs';
+const description =
+  'Notes and essays from JohnX Labs on software, the web, AI and the experiments in between.';
+
+const jsonLd = [
+  blogNode({
+    url: canonical,
+    name: 'JohnX Labs Blog',
+    description,
+    posts: posts.map((post) => ({
+      name: post.data.title,
+      url: new URL(getPostUrl(post), origin).href,
+      datePublished: toIsoDate(post.data.pubDate),
+    })),
+  }),
+  breadcrumbNode([
+    { name: 'Home', url: new URL('/', origin).href },
+    { name: 'Blog', url: canonical },
+  ]),
+];
+---
+
+<Layout title={title} description={description} pageType="CollectionPage" jsonLd={jsonLd}>
+  <Header slot="header" />
+
+  <section class="blog">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Blog</li>
+        </ol>
+      </nav>
+
+      <header class="blog-header">
+        <p class="eyebrow">JohnX Labs Blog</p>
+        <h1>Notes from the lab</h1>
+        <p class="blog-intro">
+          Essays, field notes and half-formed ideas from the workbench — on software, the web, AI
+          and the experiments in between.
+        </p>
+        <a class="rss-link" href="/rss.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a>
+      </header>
+
+      {
+        posts.length > 0 ? (
+          <div class="post-list">
+            {posts.map((post) => (
+              <article class="post-card">
+                <div class="post-meta">
+                  <time datetime={toIsoDate(post.data.pubDate)}>
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                  <span aria-hidden="true">•</span>
+                  <span>{getReadingTime(post.body)} min read</span>
+                </div>
+                <h2>
+                  <a href={getPostUrl(post)}>{post.data.title}</a>
+                </h2>
+                <p class="post-description">{post.data.description}</p>
+                {post.data.tags.length > 0 && (
+                  <ul class="tags" aria-label="Tags">
+                    {post.data.tags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                )}
+                <a class="read-more" href={getPostUrl(post)} aria-label={`Read ${post.data.title}`}>
+                  Read article <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">First posts are on their way.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</Layout>
+
+<style>
+  .blog {
+    padding: 2rem 0 4rem;
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+
+  .breadcrumb a {
+    color: var(--text-secondary);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+  }
+
+  .blog-header {
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .blog-header h1 {
+    margin: 0 0 0.75rem;
+  }
+
+  .blog-intro {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+  }
+
+  .rss-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--color-black);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.15rem;
+  }
+
+  .rss-link:hover {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+
+  .post-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--transition),
+      box-shadow var(--transition),
+      border-color var(--transition);
+  }
+
+  .post-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    box-shadow: var(--shadow-md);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-light);
+  }
+
+  .post-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+  }
+
+  .post-card h2 a {
+    color: var(--color-black);
+  }
+
+  .post-card h2 a:hover {
+    color: var(--accent);
+  }
+
+  .post-description {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--color-black);
+    border-bottom: 1px solid transparent;
+  }
+
+  .read-more:hover {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+
+  .empty {
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--text-secondary);
+  }
+</style>

@@ -26,7 +26,14 @@ export default defineConfig({
   integrations: [
     sitemap({
       // A 404 page is an error placeholder, and /sys/ is an unlisted build-info page.
-      filter: (page) => !/^\/(404|sys)(\/|\.|$)/.test(new URL(page).pathname)
+      // Feeds, LLM discovery files and generated imprint SVGs are not HTML pages.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        if (/^\/(404|sys)(\/|\.|$)/.test(pathname)) return false;
+        if (/^\/(rss\.xml|llms\.txt|llms-full\.txt)$/.test(pathname)) return false;
+        if (/^\/imprint-(name|address)\.svg$/.test(pathname)) return false;
+        return true;
+      }
     })
   ],
   

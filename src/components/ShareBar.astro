@@ -1,0 +1,214 @@
+---
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+---
+
+<div class="share-bar" data-share-bar data-url={url} data-title={title}>
+  <button type="button" class="share-button" data-copy-link aria-label="Copy link">
+    <svg
+      class="icon icon-link"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+    <svg
+      class="icon icon-check"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+    <span class="share-tooltip" aria-hidden="true" data-copy-tooltip>Copy link</span>
+  </button>
+
+  <button type="button" class="share-button" data-native-share aria-label="Share" hidden>
+    <svg
+      class="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.59 13.51 6.83 3.98" />
+      <path d="m15.41 6.51-6.82 3.98" />
+    </svg>
+    <span class="share-tooltip" aria-hidden="true">Share</span>
+  </button>
+
+  <span class="sr-only" role="status" aria-live="polite" data-share-status></span>
+</div>
+
+<script>
+  const bars = document.querySelectorAll<HTMLElement>('[data-share-bar]');
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the legacy copy path.
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+
+    document.body.removeChild(textarea);
+    return copied;
+  }
+
+  bars.forEach((bar) => {
+    const url = bar.dataset.url ?? window.location.href;
+    const title = bar.dataset.title ?? document.title;
+    const copyButton = bar.querySelector<HTMLButtonElement>('[data-copy-link]');
+    const copyTooltip = bar.querySelector<HTMLElement>('[data-copy-tooltip]');
+    const nativeButton = bar.querySelector<HTMLButtonElement>('[data-native-share]');
+    const status = bar.querySelector<HTMLElement>('[data-share-status]');
+    let resetTimer: number | undefined;
+
+    if (nativeButton && typeof navigator.share === 'function') {
+      nativeButton.hidden = false;
+      nativeButton.addEventListener('click', async () => {
+        try {
+          await navigator.share({ title, url });
+        } catch {
+          // The user dismissed the share sheet or sharing failed.
+        }
+      });
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener('click', async () => {
+        const copied = await copyText(url);
+        if (!copied) return;
+
+        copyButton.classList.add('is-copied');
+        if (copyTooltip) copyTooltip.textContent = 'Copied!';
+        if (status) status.textContent = 'Link copied to clipboard';
+
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyButton.classList.remove('is-copied');
+          if (copyTooltip) copyTooltip.textContent = 'Copy link';
+          if (status) status.textContent = '';
+        }, 2000);
+      });
+    }
+  });
+</script>
+
+<style>
+  .share-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .share-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--transition),
+      border-color var(--transition),
+      background-color var(--transition);
+  }
+
+  .share-button[hidden] {
+    display: none;
+  }
+
+  .share-button:hover,
+  .share-button:focus-visible {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+
+  .share-button .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .share-button .icon-check {
+    display: none;
+  }
+
+  .share-button.is-copied .icon-link {
+    display: none;
+  }
+
+  .share-button.is-copied .icon-check {
+    display: block;
+  }
+
+  .share-tooltip {
+    pointer-events: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    z-index: 20;
+    margin-bottom: 0.375rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    border-radius: 6px;
+    background: var(--color-black);
+    color: #fff;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .share-button:hover .share-tooltip,
+  .share-button:focus-visible .share-tooltip {
+    opacity: 1;
+  }
+</style>

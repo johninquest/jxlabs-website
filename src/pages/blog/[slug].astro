@@ -1,0 +1,196 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import {
+  formatDate,
+  getPostUrl,
+  getPublishedPosts,
+  getReadingTime,
+  toIsoDate,
+} from '../../lib/blog';
+import { blogPostingNode, breadcrumbNode } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const origin = Astro.site ?? Astro.url.origin;
+const canonical = new URL(getPostUrl(post), origin).href;
+const title = `${post.data.title} — JohnX Labs`;
+const description = post.data.description;
+const published = toIsoDate(post.data.pubDate);
+const updated = post.data.updatedDate;
+const modified = toIsoDate(updated ?? post.data.pubDate);
+const readingTime = getReadingTime(post.body);
+const jsonLd = [
+  blogPostingNode({
+    url: canonical,
+    headline: post.data.title,
+    description,
+    datePublished: published,
+    dateModified: modified,
+    author: post.data.author,
+    tags: post.data.tags,
+  }),
+  breadcrumbNode([
+    { name: 'Home', url: new URL('/', origin).href },
+    { name: 'Blog', url: new URL('/blog/', origin).href },
+    { name: post.data.title, url: canonical },
+  ]),
+];
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  pageType="WebPage"
+  publishedTime={published}
+  modifiedTime={modified}
+  author={post.data.author}
+  section="Blog"
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
+  <Header slot="header" />
+
+  <article class="post">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/blog/">Blog</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{post.data.title}</li>
+        </ol>
+      </nav>
+
+      <header class="post-header">
+        <h1>{post.data.title}</h1>
+        <p class="post-description">{post.data.description}</p>
+        <div class="post-meta-row">
+          <div class="post-meta">
+            <span class="author">{post.data.author}</span>
+            <span aria-hidden="true">•</span>
+            <time datetime={published}>Published {formatDate(post.data.pubDate)}</time>
+            {updated && (
+              <>
+                <span aria-hidden="true">•</span>
+                <time datetime={modified}>Updated {formatDate(updated)}</time>
+              </>
+            )}
+            <span aria-hidden="true">•</span>
+            <span>{readingTime} min read</span>
+          </div>
+          <ShareBar url={canonical} title={post.data.title} />
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="post-footer">
+        <a class="back-link" href="/blog/">← Back to all articles</a>
+        <ShareBar url={canonical} title={post.data.title} />
+      </footer>
+    </div>
+  </article>
+
+  <Footer slot="footer" />
+</Layout>
+
+<style>
+  .post {
+    padding: 2rem 0 4rem;
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+
+  .breadcrumb a {
+    color: var(--text-secondary);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+  }
+
+  .post-header {
+    max-width: 700px;
+    margin: 0 auto 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-header h1 {
+    margin: 0 0 1rem;
+  }
+
+  .post-description {
+    margin: 0 0 1.5rem;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+  }
+
+  .post-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+
+  .post-meta .author {
+    color: var(--text-primary);
+  }
+
+  .post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 700px;
+    margin: 3rem auto 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .back-link {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+</style>
