@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { project, index = 0 } = Astro.props;
-const { title, tagline, year, status, tags, url, repo, cover, accent, featured } = project.data;
+const { title, tagline, status, tags, url, repo, cover, accent, featured } = project.data;
 
 const statusLabels = {
   live: 'Live',
@@ -57,7 +57,6 @@ const cardStyle = [
   <div class="card-body">
     <div class="card-meta">
       <span class:list={['status', `status-${status}`]}>{statusLabels[status]}</span>
-      <span class="year">{year}</span>
     </div>
 
     <h3 class="card-title">{title}</h3>
@@ -227,12 +226,6 @@ const cardStyle = [
   .status-archived::before {
     background: var(--text-light);
     box-shadow: none;
-  }
-
-  .year {
-    font-size: 0.85rem;
-    color: var(--text-light);
-    font-variant-numeric: tabular-nums;
   }
 
   .card-title {

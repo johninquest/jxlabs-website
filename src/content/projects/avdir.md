@@ -2,7 +2,7 @@
 title: AVDir - Altersvorsorge Directory
 tagline: A directory of private and workplace retirement savings options in Germany, covering providers and terms with sources and review dates.
 year: 2026
-status: live
+status: beta
 tags:
   - Altersvorsorge
   - Deutschland

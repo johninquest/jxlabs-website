@@ -2,7 +2,7 @@
 title: Travelmonths
 tagline: A month-by-month travel guide with seasonal destination ideas, practical caveats and sources with review dates.
 year: 2026
-status: live
+status: beta
 tags:
   - Travel
   - Calendar
